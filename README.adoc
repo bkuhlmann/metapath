@@ -15,7 +15,7 @@ toc::[]
 
 == Features
 
-* Dynamically obtains metadata about a directory or a file.
+* Dynamically obtains metadata about a directory or file.
 * Supports an optional, per directory, configuration.
 * Supports nested directory structures.
 * Answers an array of paths with associated metadata.
@@ -63,7 +63,7 @@ Getting started is as quick as creating an instance and then pointing it at a di
 [source,ruby]
 ----
 metapath = Metapath.new
-metapath.call Pathname.pwd
+metapath.call
 
 Success(
   [
@@ -100,11 +100,19 @@ Success(
 
 === Roots
 
-When calling a metapath, you must always supply a root path for processing. In the earlier example, this was `Pathname.pwd` (current path):
+When calling a metapath instance, the root path defaults to the current working directory (i.e. `Pathname.pwed` but you can supply a specific path to override this behavior. For example, the following is identical behavior:
 
 [source,ruby]
 ----
+metapath.call
 metapath.call Pathname.pwd
+----
+
+Use a Pathname instance when supplying a custom path. Example:
+
+[source,ruby]
+----
+metapath.call Pathname("~/path/to/root")
 ----
 
 Strings, if supplied, will be automatically converted into pathnames and auto-expanding into absolute paths. Examples:
@@ -121,7 +129,19 @@ metapath.call "/Users/demo/photos"
 # Identical: "#<Pathname:/Users/demo/photos>"
 ----
 
-All directories and files will be processed within the root path supplied (no matter how deeply nested).
+You can also pass in any link:https://docs.ruby-lang.org/en/master/file/filename_matching_md.html#flags[File Flag]. The default is `File::FNM_SYSCASE`. Examples:
+
+[source,ruby]
+----
+# Identical
+metapath.call
+metapath.call flag: File::FNM_SYSCASE
+
+# Includes hidden files
+metapath.call flag: File::FNM_DOTMATCH
+----
+
+All directories and files are processed for the path supplied (no matter how deeply nested).
 
 === Directories and Files
 
@@ -137,7 +157,7 @@ Each directory and file can have it's own metadata using any of the following ch
 ** Before: `A_Demo`.
 ** After: `A Demo`.
 * `+` (plus): Marks the start of tag or attribute information. See examples below for details.
-* `,` (comma): Specifies an array of tag or attribute metdata. See examples below for details.
+* `,` (comma): Specifies an array of tag or attribute metadata. See examples below for details.
 * `=` (equals): Delimits the key and value of an attribute. For example `kind=demo`, where `kind` is the key and `demo` is the value.
 * `%` (percent): Reserved for token replacement as commonly found in {rubysmith_link} for processing of templates where you want to dynamically replace each placeholder (example: `%demo%`) with a dynamic value that matches the `demo` key (in this example). Currently meant for post-processing.
 * `.` (dot): Reserved for file extensions or multiple formats. Example: `demo.html`, `demo.html.erb`, etc.
@@ -192,7 +212,7 @@ attributes:
   kind: landscapes
 ----
 
-With the above, you can supply as many tags and attributes as necessary which will then be inherited as common metadata when processing files within the directory. This includes inheriting  configurations from parent directories. Keep in mind that any file with it's own metdata will take precedence.
+With the above, you can supply as many tags and attributes as necessary which will then be inherited as common metadata when processing files within the directory. This includes inheriting  configurations from parent directories. Keep in mind that any file with it's own metadata will take precedence.
 
 Only the `tag` and `attributes` keys are honored, all other top level keys are ignored.
 
@@ -210,6 +230,12 @@ Resolution of the above happens by merging metadata from the lowest level into t
 ----
 directory.deep_merge(meta).deep_merge file
 ----
+
+=== Sorting
+
+Records are alphabetically sorted by directory structure starting with the root directory then drilling down into each sub-directory structure and repeating until all sub-directories and files are exhausted.
+
+This means any directory or file, without metadata, will end up in the resulting records, along with metadata enriched files, in alphabetically sorted order.
 
 === Monads
 
