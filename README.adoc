@@ -137,7 +137,7 @@ Each directory and file can have it's own metadata using any of the following ch
 ** Before: `A_Demo`.
 ** After: `A Demo`.
 * `+` (plus): Marks the start of tag or attribute information. See examples below for details.
-* `,` (comma): Specifies an array of tag or attribute metdata. See examples below for details.
+* `,` (comma): Specifies an array of tag or attribute metadata. See examples below for details.
 * `=` (equals): Delimits the key and value of an attribute. For example `kind=demo`, where `kind` is the key and `demo` is the value.
 * `%` (percent): Reserved for token replacement as commonly found in {rubysmith_link} for processing of templates where you want to dynamically replace each placeholder (example: `%demo%`) with a dynamic value that matches the `demo` key (in this example). Currently meant for post-processing.
 * `.` (dot): Reserved for file extensions or multiple formats. Example: `demo.html`, `demo.html.erb`, etc.
@@ -192,7 +192,7 @@ attributes:
   kind: landscapes
 ----
 
-With the above, you can supply as many tags and attributes as necessary which will then be inherited as common metadata when processing files within the directory. This includes inheriting  configurations from parent directories. Keep in mind that any file with it's own metdata will take precedence.
+With the above, you can supply as many tags and attributes as necessary which will then be inherited as common metadata when processing files within the directory. This includes inheriting  configurations from parent directories. Keep in mind that any file with it's own metadata will take precedence.
 
 Only the `tag` and `attributes` keys are honored, all other top level keys are ignored.
 
