@@ -8,6 +8,7 @@ module Metapath
     using Refinements::Hash
 
     PATTERN = /
+      (?<dot>\.*?)              # Dot capture group.
       (?:                       # Start non-capture group.
       (?<position>[0-9]+)       # Position capture group, numbers only.
       -                         # Dash.
@@ -29,11 +30,12 @@ module Metapath
     end
 
     def call path
-      captures = path.to_s.match(pattern).named_captures
-      meta = parse_metadata captures["meta"]
-      name = captures["name"]
+      dot, position, name, meta = path.to_s
+                                      .match(pattern)
+                                      .named_captures
+                                      .values_at "dot", "position", "name", "meta"
 
-      {name:, label: parse_label(name), position: captures["position"], **meta}.compress
+      {name: "#{dot}#{name}", label: parse_label(name), position:, **parse_metadata(meta)}.compress
     end
 
     private
@@ -42,7 +44,9 @@ module Metapath
 
     def instance_variables_to_inspect = []
 
-    def parse_label(value) = value.gsub(*spacers.fetch(:dash)).tr(*spacers.fetch(:underscore))
+    def parse_label value
+      value.delete_prefix(".").gsub(*spacers.fetch(:dash)).tr(*spacers.fetch(:underscore))
+    end
 
     def parse_metadata value
       return {} unless value

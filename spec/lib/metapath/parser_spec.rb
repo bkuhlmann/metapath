@@ -10,6 +10,10 @@ RSpec.describe Metapath::Parser do
       expect(parser.call("123")).to eq(name: "123", label: "123")
     end
 
+    it "answers label, without dot, for hidden file" do
+      expect(parser.call(".hidden")).to eq(name: ".hidden", label: "hidden")
+    end
+
     it "answers label with letters only" do
       expect(parser.call("abc")).to eq(name: "abc", label: "abc")
     end
