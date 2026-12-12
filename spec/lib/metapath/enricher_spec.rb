@@ -10,12 +10,20 @@ RSpec.describe Metapath::Enricher do
   include_context "with temporary directory"
 
   describe "#call" do
-    it "answers array of plain records" do
+    it "answers plain records" do
       path = temp_dir.join("Test.txt").touch
       expect(enricher.call(temp_dir)).to be_success([{name: "test", label: "Test", path:}])
     end
 
-    it "answers array of records with configuration" do
+    it "answers hidden records" do
+      path = temp_dir.join(".Test.txt").touch
+
+      expect(enricher.call(temp_dir, flag: File::FNM_DOTMATCH)).to be_success(
+        [{name: ".test", label: "Test", path:}]
+      )
+    end
+
+    it "answers records with configuration" do
       temp_dir.join("meta.yml").write "tags: [one, two]"
       path = temp_dir.join("Test.txt").touch
 
@@ -24,7 +32,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with directory metadata" do
+    it "answers records with directory metadata" do
       root = temp_dir.join("Test+root,kind=test").mkpath
       path = root.join("Test.txt").touch
 
@@ -41,7 +49,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with nested directory metadata" do
+    it "answers records with nested directory metadata" do
       path = temp_dir.join("a/Test+one,a=1").make_ancestors.mkpath.join("Test.txt").touch
 
       expect(enricher.call(temp_dir)).to be_success(
@@ -57,7 +65,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with file metadata" do
+    it "answers records with file metadata" do
       path = temp_dir.join("1-Test+one,two=2.txt").touch
 
       expect(enricher.call(temp_dir)).to be_success(
@@ -74,7 +82,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with merged configuration and file metadata" do
+    it "answers records with merged configuration and file metadata" do
       temp_dir.join("meta.yml").write <<~CONTENT
         tags:
           - one
@@ -97,7 +105,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with merged configuration, directory, and file metadata" do
+    it "answers records with merged configuration, directory, and file metadata" do
       root = temp_dir.join("Test+root,root=true,a=0").mkpath
 
       root.join("meta.yml").write <<~CONTENT
@@ -123,9 +131,7 @@ RSpec.describe Metapath::Enricher do
       )
     end
 
-    it "answers array of records with nested file structure" do
-      skip "An extra config_b shows in the one (last) item" if ENV["CI"] == "true"
-
+    it "answers records with nested file structure" do
       root = temp_dir.join("Test+root,root=true,index=0").mkpath
 
       root.join("meta.yml").write <<~CONTENT
