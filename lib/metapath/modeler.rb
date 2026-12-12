@@ -13,7 +13,9 @@ module Metapath
       @model = model
     end
 
-    def call(root) = enricher.call(root).fmap { build_models it }
+    def call root = Pathname.pwd, flag: File::FNM_SYSCASE
+      enricher.call(root, flag:).fmap { build_models it }
+    end
 
     private
 

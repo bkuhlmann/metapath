@@ -14,11 +14,26 @@ RSpec.describe Metapath::Modeler do
       expect(modeler.call(temp_dir)).to be_success([])
     end
 
+    it "answers records for current directory by default" do
+      path = temp_dir.join("test.txt").touch
+      records = temp_dir.change_dir { modeler.call }
+
+      expect(records).to be_success([Metapath::Model[name: "test", label: "test", path:]])
+    end
+
     it "answers records without metadata" do
       path = temp_dir.join("test.txt").touch
 
       expect(modeler.call(temp_dir)).to be_success(
         [Metapath::Model[name: "test", label: "test", path:]]
+      )
+    end
+
+    it "answers records for custom flag" do
+      path = temp_dir.join(".test.txt").touch
+
+      expect(modeler.call(temp_dir, flag: File::FNM_DOTMATCH)).to be_success(
+        [Metapath::Model[name: ".test", label: "test", path:]]
       )
     end
 
