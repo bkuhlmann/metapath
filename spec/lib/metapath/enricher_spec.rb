@@ -124,8 +124,6 @@ RSpec.describe Metapath::Enricher do
     end
 
     it "answers array of records with nested file structure" do
-      skip "An extra config_b shows in the one (last) item" if ENV["CI"] == "true"
-
       root = temp_dir.join("Test+root,root=true,index=0").mkpath
 
       root.join("meta.yml").write <<~CONTENT

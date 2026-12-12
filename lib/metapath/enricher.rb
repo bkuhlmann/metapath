@@ -19,22 +19,22 @@ module Metapath
       @metadata = {}
     end
 
-    def call root
+    def call root, flag: File::FNM_SYSCASE
       metadata.clear
-      visit(Pathname(root).expand_path).fmap { it.sort_by! { it[:path] } }
+      visit(Pathname(root).expand_path, flag).fmap { it.sort_by! { it[:path] } }
     end
 
     private
 
     attr_reader :parser, :loader, :meta_file, :metadata
 
-    def visit directory, collection: []
+    def visit directory, flag, collection: []
       merge_metadata_for(directory).fmap do
-        directory.children.each.with_object collection do |path, enrichments|
+        directory.glob("*", flag).reverse.each.with_object collection do |path, enrichments|
           next if path.fnmatch? "*#{meta_file}"
 
           if path.directory?
-            visit path, collection: enrichments
+            visit path, flag, collection: enrichments
           else
             enrichments.append enrich(path)
           end
