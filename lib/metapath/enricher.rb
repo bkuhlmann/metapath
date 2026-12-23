@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "dry/monads"
+require "omni_loader"
 require "refinements/hash"
 require "refinements/pathname"
 
@@ -12,7 +13,7 @@ module Metapath
     using Refinements::Hash
     using Refinements::Pathname
 
-    def initialize parser: Parser.new, loader: Loader.new, meta_file: "meta.yml"
+    def initialize parser: Parser.new, loader: OmniLoader.new.register(:yaml), meta_file: "meta.yml"
       @parser = parser
       @loader = loader
       @meta_file = meta_file
@@ -49,7 +50,7 @@ module Metapath
 
       return Success() unless configuration_path
 
-      loader.call(configuration_path).fmap { metadata.deep_merge! it }
+      loader[:yaml].call(configuration_path).fmap { metadata.deep_merge! it.symbolize_keys }
     end
 
     def enrich path
